@@ -128,6 +128,18 @@ class SelectBook extends React.Component<BookListProps, BookListState> {
             <span
               className="book-manage-title"
               onClick={() => {
+                if (this.props.selectedBooks.length === 0) {
+                  toast(this.props.t("Nothing to update"));
+                  return;
+                }
+                this.props.handleTagDialog(true);
+              }}
+            >
+              <Trans>Edit tags</Trans>
+            </span>
+            <span
+              className="book-manage-title"
+              onClick={() => {
                 this.props.handleDeleteDialog(true);
               }}
             >

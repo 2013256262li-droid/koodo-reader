@@ -45,9 +45,12 @@ class BookList extends React.Component<BookListProps, BookListState> {
         ConfigService.getReaderConfig("isHideShelfBook") === "yes",
       displayedBooksCount: 24,
       isLoadingMore: false,
-      fullBooksData: [], // 存储从数据库加载的完整书籍数据
+      fullBooksData: [],
       cardScale: parseFloat(ConfigService.getReaderConfig("cardScale") || "1"),
-      readingStatusFilter: "",
+      readingStatusFilter: ConfigService.getReaderConfig("readingStatusFilter") || "",
+      formatFilter: ConfigService.getReaderConfig("formatFilter") || "",
+      tagFilter: JSON.parse(ConfigService.getReaderConfig("tagFilter") || "[]"),
+      isFilteredEmpty: false,
     };
   }
   UNSAFE_componentWillMount() {
@@ -118,7 +121,6 @@ class BookList extends React.Component<BookListProps, BookListState> {
   }
 
   componentDidUpdate(prevProps: BookListProps, prevState: BookListState) {
-    // 当书籍列表更新时，重置显示数量
     if (
       prevProps.books !== this.props.books ||
       prevProps.searchResults !== this.props.searchResults ||
@@ -131,16 +133,18 @@ class BookList extends React.Component<BookListProps, BookListState> {
         isLoadingMore: false,
       });
       this.props.handleLoadMore(false);
-      // 滚动到顶部
       if (this.scrollContainer.current) {
         this.scrollContainer.current.scrollTop = 0;
       }
-      // 重新加载完整的书籍数据
       this.loadFullBooksData();
     }
-    // 阅读状态筛选变化时，重新加载完整书籍数据
-    if (prevState.readingStatusFilter !== this.state.readingStatusFilter) {
+    if (
+      prevState.readingStatusFilter !== this.state.readingStatusFilter ||
+      prevState.formatFilter !== this.state.formatFilter ||
+      JSON.stringify(prevState.tagFilter) !== JSON.stringify(this.state.tagFilter)
+    ) {
       this.loadFullBooksData();
+      this.saveFilters();
     }
   }
 
@@ -301,6 +305,65 @@ class BookList extends React.Component<BookListProps, BookListState> {
     });
   };
 
+  filterBooksByFormat = (books: Book[], format: string): Book[] => {
+    if (!format) return books;
+    return books.filter((book) => {
+      return book.format && book.format.toUpperCase() === format.toUpperCase();
+    });
+  };
+
+  filterBooksByTag = (books: Book[], tags: string[]): Book[] => {
+    if (!tags || tags.length === 0) return books;
+    return books.filter((book) => {
+      const bookTags = ConfigService.getObjectConfig(
+        book.key,
+        "bookTags",
+        []
+      ) as string[];
+      return tags.some((tag) => bookTags.includes(tag));
+    });
+  };
+
+  saveFilters = () => {
+    ConfigService.setReaderConfig("readingStatusFilter", this.state.readingStatusFilter);
+    ConfigService.setReaderConfig("formatFilter", this.state.formatFilter);
+    ConfigService.setReaderConfig("tagFilter", JSON.stringify(this.state.tagFilter));
+  };
+
+  getAllBookFormats = (): string[] => {
+    const formats = new Set<string>();
+    this.state.fullBooksData.forEach((book) => {
+      if (book.format) {
+        formats.add(book.format.toUpperCase());
+      }
+    });
+    return Array.from(formats).sort();
+  };
+
+  getAllBookTags = (): string[] => {
+    const allTags = ConfigService.getAllListConfig("bookTags") || [];
+    return allTags;
+  };
+
+  toggleTagFilter = (tag: string) => {
+    const currentTags = [...this.state.tagFilter];
+    const index = currentTags.indexOf(tag);
+    if (index > -1) {
+      currentTags.splice(index, 1);
+    } else {
+      currentTags.push(tag);
+    }
+    this.setState({ tagFilter: currentTags });
+  };
+
+  clearAllFilters = () => {
+    this.setState({
+      readingStatusFilter: "",
+      formatFilter: "",
+      tagFilter: [],
+    });
+  };
+
   renderBookList = (books: Book[], bookMode: string) => {
     if (books.length === 0 && !this.props.isSearch) {
       return <Redirect to="/manager/empty" />;
@@ -379,21 +442,75 @@ class BookList extends React.Component<BookListProps, BookListState> {
         this.state.readingStatusFilter
       );
     }
+    if (this.state.formatFilter) {
+      books = this.filterBooksByFormat(books, this.state.formatFilter);
+    }
+    if (this.state.tagFilter && this.state.tagFilter.length > 0) {
+      books = this.filterBooksByTag(books, this.state.tagFilter);
+    }
     return {
       books,
       bookMode,
     };
   };
 
+  hasActiveFilters = () => {
+    return (
+      this.state.readingStatusFilter !== "" ||
+      this.state.formatFilter !== "" ||
+      (this.state.tagFilter && this.state.tagFilter.length > 0)
+    );
+  };
+
+  renderFilteredEmptyState = () => {
+    return (
+      <div
+        className="filtered-empty-container"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          height: "calc(100% - 80px)",
+          color: "#666",
+          textAlign: "center",
+          padding: "40px",
+        }}
+      >
+        <div style={{ fontSize: "48px", marginBottom: "20px" }}>🔍</div>
+        <div style={{ fontSize: "18px", fontWeight: "bold", marginBottom: "10px" }}>
+          <Trans>No matching books</Trans>
+        </div>
+        <div style={{ fontSize: "14px", marginBottom: "20px" }}>
+          <Trans>Try adjusting your filters or clear all filters</Trans>
+        </div>
+        <span
+          onClick={this.clearAllFilters}
+          style={{
+            cursor: "pointer",
+            color: "#1976d2",
+            textDecoration: "underline",
+          }}
+        >
+          <Trans>Clear all filters</Trans>
+        </span>
+      </div>
+    );
+  };
+
   render() {
-    if (
-      (this.state.favoriteBooks === 0 && this.props.mode === "favorite") ||
-      !this.props.books ||
-      !this.props.books[0]
-    ) {
+    const isOriginalEmpty = !this.props.books || !this.props.books[0];
+    const isFavoriteModeEmpty = this.state.favoriteBooks === 0 && this.props.mode === "favorite";
+
+    if (isFavoriteModeEmpty || (isOriginalEmpty && !this.hasActiveFilters())) {
       return <Redirect to="/manager/empty" />;
     }
+
     const { books, bookMode } = this.handleBooks();
+    const hasFilters = this.hasActiveFilters();
+    const formats = this.getAllBookFormats();
+    const allTags = this.getAllBookTags();
+
     return (
       <>
         <div
@@ -427,6 +544,74 @@ class BookList extends React.Component<BookListProps, BookListState> {
                 {"Total " + books.length + " books"}
               </Trans>
             </div>
+            {hasFilters && (
+              <span
+                onClick={this.clearAllFilters}
+                style={{
+                  cursor: "pointer",
+                  color: "#e53935",
+                  marginRight: "10px",
+                  fontSize: "13px",
+                }}
+              >
+                <span className="icon-close"></span> <Trans>Clear filters</Trans>
+              </span>
+            )}
+            {allTags.length > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginRight: "10px",
+                  gap: "4px",
+                }}
+              >
+                <span style={{ fontSize: "12px", color: "#666", marginRight: "4px" }}>
+                  <Trans>Tags</Trans>:
+                </span>
+                {allTags.map((tag) => (
+                  <span
+                    key={tag}
+                    onClick={() => this.toggleTagFilter(tag)}
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                      backgroundColor:
+                        this.state.tagFilter.indexOf(tag) > -1
+                          ? "#1976d2"
+                          : "#e0e0e0",
+                      color:
+                        this.state.tagFilter.indexOf(tag) > -1
+                          ? "#fff"
+                          : "#333",
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            {formats.length > 0 && (
+              <select
+                className="lang-setting-dropdown"
+                value={this.state.formatFilter}
+                onChange={(e) => {
+                  this.setState({ formatFilter: e.target.value });
+                }}
+                style={{ marginRight: "10px", width: "80px", borderWidth: "0px" }}
+              >
+                <option value="" className="lang-setting-option">
+                  {this.props.t("All formats") || "All formats"}
+                </option>
+                {formats.map((format) => (
+                  <option key={format} value={format} className="lang-setting-option">
+                    {format}
+                  </option>
+                ))}
+              </select>
+            )}
             <select
               className="lang-setting-dropdown"
               value={this.state.readingStatusFilter}
@@ -459,17 +644,21 @@ class BookList extends React.Component<BookListProps, BookListState> {
               : {}
           }
         >
-          <div className="book-list-container">
-            <ul
-              className="book-list-item-box"
-              ref={this.scrollContainer}
-              style={
-                { "--card-scale": this.state.cardScale } as React.CSSProperties
-              }
-            >
-              {this.renderBookList(books, bookMode)}
-            </ul>
-          </div>
+          {books.length === 0 && hasFilters ? (
+            this.renderFilteredEmptyState()
+          ) : (
+            <div className="book-list-container">
+              <ul
+                className="book-list-item-box"
+                ref={this.scrollContainer}
+                style={
+                  { "--card-scale": this.state.cardScale } as React.CSSProperties
+                }
+              >
+                {this.renderBookList(books, bookMode)}
+              </ul>
+            </div>
+          )}
         </div>
       </>
     );

@@ -32,3 +32,6 @@ export function handleReadingBook(book: BookModel) {
 export function handleDragItem(key: string) {
   return { type: "HANDLE_DRAG_ITEM", payload: key };
 }
+export function handleTagDialog(mode: boolean) {
+  return { type: "HANDLE_TAG_DIALOG", payload: mode };
+}

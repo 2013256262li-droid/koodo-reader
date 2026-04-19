@@ -26,6 +26,11 @@ class DeleteIcon extends React.Component<DeleteIconProps, DeleteIconStates> {
       this.handleDeleteTagFromNote(this.props.tagName);
       return;
     }
+    if (this.props.mode === "bookTags") {
+      ConfigService.deleteListConfig(this.props.tagName, "bookTags");
+      this.handleDeleteTagFromBooks(this.props.tagName);
+      return;
+    }
     if (this.props.mode === "bookmarks") {
       DatabaseService.deleteRecord(this.props.itemKey, "bookmarks").then(() => {
         deleteFunc();
@@ -53,6 +58,21 @@ class DeleteIcon extends React.Component<DeleteIconProps, DeleteIconStates> {
   };
   handleDeleteTagFromNote = async (tagName: string) => {
     await ConfigUtil.deleteTagFromNotes(tagName);
+  };
+  handleDeleteTagFromBooks = async (tagName: string) => {
+    const allBookKeys = await DatabaseService.getAllRecordKeys("books");
+    for (let i = 0; i < allBookKeys.length; i++) {
+      const bookKey = allBookKeys[i];
+      const bookTags = ConfigService.getObjectConfig(
+        bookKey,
+        "bookTags",
+        []
+      ) as string[];
+      const filteredTags = bookTags.filter((tag) => tag !== tagName);
+      if (filteredTags.length !== bookTags.length) {
+        ConfigService.setObjectConfig(bookKey, filteredTags, "bookTags");
+      }
+    }
   };
   handleDeletePopup = (isOpenDelete: boolean) => {
     this.setState({ isOpenDelete });

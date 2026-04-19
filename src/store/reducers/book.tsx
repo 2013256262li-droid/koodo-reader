@@ -3,6 +3,7 @@ const initState = {
   isOpenDeleteDialog: false,
   isOpenAddDialog: false,
   isOpenActionDialog: false,
+  isOpenTagDialog: false,
   isReading: false,
   dragItem: "",
   currentBook: {},
@@ -55,6 +56,11 @@ export function book(
       return {
         ...state,
         isOpenActionDialog: action.payload,
+      };
+    case "HANDLE_TAG_DIALOG":
+      return {
+        ...state,
+        isOpenTagDialog: action.payload,
       };
     case "HANDLE_READING_STATE":
       return {

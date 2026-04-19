@@ -4,6 +4,7 @@ import {
   handleMode,
   handleShelf,
   handleDeleteDialog,
+  handleTagDialog,
   handleLoadMore,
 } from "../../../store/actions";
 import { stateType } from "../../../store";
@@ -31,6 +32,7 @@ const actionCreator = {
   handleShelf,
   handleFetchBooks,
   handleDeleteDialog,
+  handleTagDialog,
   handleLoadMore,
 };
 export default connect(

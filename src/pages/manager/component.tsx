@@ -4,6 +4,7 @@ import Header from "../../containers/header";
 import DeleteDialog from "../../components/dialogs/deleteDialog";
 import EditDialog from "../../components/dialogs/editDialog";
 import AddDialog from "../../components/dialogs/addDialog";
+import TagDialog from "../../components/dialogs/tagDialog";
 import SortDialog from "../../components/dialogs/sortBookDialog";
 import BackupDialog from "../../components/dialogs/backupDialog";
 import LocalFileDialog from "../../components/dialogs/localFileDialog";
@@ -149,6 +150,7 @@ class Manager extends React.Component<ManagerProps, ManagerState> {
               this.props.handleEditDialog(false);
               this.props.handleDeleteDialog(false);
               this.props.handleAddDialog(false);
+              this.props.handleTagDialog(false);
               this.props.handleDetailDialog(false);
               this.props.handleLoadingDialog(false);
               if (!this.props.isAuthed) {
@@ -177,6 +179,7 @@ class Manager extends React.Component<ManagerProps, ManagerState> {
               this.props.isDetailDialog ||
               this.props.isShowPopupNote ||
               this.props.isOpenAddDialog ||
+              this.props.isOpenTagDialog ||
               this.props.isShowLoading ||
               this.state.isDrag
                 ? {}
@@ -209,6 +212,7 @@ class Manager extends React.Component<ManagerProps, ManagerState> {
         {this.props.isOpenDeleteDialog && <DeleteDialog />}
         {this.props.isOpenEditDialog && <EditDialog />}
         {this.props.isOpenAddDialog && <AddDialog />}
+        {this.props.isOpenTagDialog && <TagDialog />}
         {this.props.isShowLoading && <LoadingDialog />}
         {this.props.isSortDisplay && <SortDialog />}
         {this.props.isBackup && <BackupDialog />}

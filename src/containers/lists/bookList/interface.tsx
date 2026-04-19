@@ -21,6 +21,9 @@ export interface BookListProps extends RouteComponentProps<any> {
   handleShelf: (shelfTitle: string) => void;
   handleDeleteDialog: (isShow: boolean) => void;
   handleLoadMore: (isLoadMore: boolean) => void;
+  handleSelectBook: (isSelectBook: boolean) => void;
+  handleSelectedBooks: (selectedBooks: string[]) => void;
+  handleTagDialog: (isShow: boolean) => void;
   t: (title: string) => string;
 }
 export interface BookListState {
@@ -31,4 +34,7 @@ export interface BookListState {
   fullBooksData: BookModel[];
   cardScale: number;
   readingStatusFilter: string;
+  formatFilter: string;
+  tagFilter: string[];
+  isFilteredEmpty: boolean;
 }

@@ -11,6 +11,7 @@ export interface BookListProps extends RouteComponentProps<any> {
   isCollapsed: boolean;
   selectedBooks: string[];
   handleAddDialog: (isShow: boolean) => void;
+  handleTagDialog: (isShow: boolean) => void;
   t: (title: string) => string;
   handleDeleteDialog: (isShow: boolean) => void;
   handleSelectBook: (isSelectBook: boolean) => void;

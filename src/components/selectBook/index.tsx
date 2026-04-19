@@ -3,6 +3,7 @@ import {
   handleDeleteDialog,
   handleSelectBook,
   handleAddDialog,
+  handleTagDialog,
   handleSelectedBooks,
 } from "../../store/actions";
 import { stateType } from "../../store";
@@ -26,6 +27,7 @@ const actionCreator = {
   handleDeleteDialog,
   handleSelectBook,
   handleAddDialog,
+  handleTagDialog,
   handleSelectedBooks,
 };
 export default connect(

@@ -8,6 +8,7 @@ export interface ManagerProps extends RouteComponentProps<any> {
   isOpenDeleteDialog: boolean;
   isDetailDialog: boolean;
   isOpenAddDialog: boolean;
+  isOpenTagDialog: boolean;
   isOpenImportDialog: boolean;
   isSortDisplay: boolean;
   isBackup: boolean;
@@ -33,6 +34,7 @@ export interface ManagerProps extends RouteComponentProps<any> {
   handleEditDialog: (isOpenEditDialog: boolean) => void;
   handleDeleteDialog: (isOpenDeleteDialog: boolean) => void;
   handleAddDialog: (isOpenAddDialog: boolean) => void;
+  handleTagDialog: (isOpenTagDialog: boolean) => void;
   handleDetailDialog: (isDetailDialog: boolean) => void;
   handleLoadingDialog: (isShowLoading: boolean) => void;
   handleNewDialog: (isShowNew: boolean) => void;

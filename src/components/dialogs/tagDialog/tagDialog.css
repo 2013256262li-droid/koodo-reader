@@ -1,0 +1,154 @@
+.tag-dialog-container {
+  width: 400px;
+  height: 320px;
+  opacity: 1;
+  position: absolute;
+  left: calc(50vw - 200px);
+  top: calc(50vh - 160px);
+  z-index: 10;
+  animation: popup 0.1s ease-in-out 0s 1;
+  border-radius: 5px;
+}
+
+.tag-dialog-title {
+  width: 100%;
+  height: 20px;
+  font-size: 18px;
+  opacity: 1;
+  text-align: center;
+  font-weight: 500;
+  margin-top: 15px;
+}
+
+.tag-dialog-action-container {
+  width: 100%;
+  font-size: 15px;
+  line-height: 14px;
+  opacity: 1;
+  margin-top: 15px;
+  height: 30px;
+}
+
+.tag-dialog-action-text {
+  width: 60px;
+  float: left;
+  margin-left: 25px;
+  margin-top: 7px;
+}
+
+.tag-dialog-action-select {
+  float: left;
+  width: 280px;
+  height: 31px;
+  opacity: 1;
+  box-sizing: border-box;
+  font-size: 15px;
+  line-height: 31px;
+  border-radius: 5px;
+}
+
+.tag-dialog-action-option {
+  width: 169px;
+  height: 31px;
+  opacity: 1;
+  box-sizing: border-box;
+  margin-left: 16px;
+  font-size: 15px;
+  line-height: 31px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tag-dialog-tags-container {
+  width: 100%;
+  margin-top: 15px;
+  height: 140px;
+  overflow-y: auto;
+}
+
+.tag-dialog-tags-text {
+  width: 50px;
+  float: left;
+  margin-left: 25px;
+  margin-top: 7px;
+}
+
+.tag-dialog-tags-list {
+  float: left;
+  width: 320px;
+  max-height: 130px;
+  overflow-y: auto;
+}
+
+.tag-dialog-selected-count {
+  position: absolute;
+  left: 25px;
+  bottom: 50px;
+  font-size: 13px;
+  color: #666;
+}
+
+.tag-list-item {
+  display: inline-block;
+  min-width: 50px;
+  height: 28px;
+  border-radius: 4px;
+  margin: 4px 8px 4px 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.tag-list-item .center {
+  width: 100%;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 13px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.tag-list-item.active-tag .center {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.tag-list-item-new {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  margin: 4px 8px 4px 0;
+  position: relative;
+  cursor: pointer;
+  background-color: #e0e0e0;
+  vertical-align: top;
+}
+
+.tag-list-item-new .center {
+  width: 100%;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 16px;
+  border-radius: 4px;
+  color: #666;
+}
+
+.tag-list-item-new input {
+  width: 60px;
+  height: 24px;
+  border: none;
+  outline: none;
+  padding: 0 5px;
+  font-size: 13px;
+  background-color: transparent;
+}
+
+.delete-tag-container {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+}
